@@ -1,0 +1,58 @@
+
+.register-visual {
+  background:
+    linear-gradient(rgba(32, 33, 36, 0.72), rgba(32, 33, 36, 0.72)),
+    url("https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1200")
+    center/cover;
+}
+
+.register-form-side {
+  padding-top: 35px;
+  padding-bottom: 35px;
+}
+
+.register-container {
+  max-width: 450px;
+}
+
+.register-container .auth-subtitle {
+  margin-bottom: 25px;
+}
+
+.register-container .auth-field {
+  margin-bottom: 15px;
+}
+
+.register-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 8px 0 22px;
+}
+
+.register-terms input {
+  margin-top: 3px;
+  accent-color: #e63946;
+}
+
+.register-terms a {
+  color: #e63946;
+  font-weight: 700;
+}
+
+.register-container .auth-switch {
+  margin-top: 20px;
+}
+
+@media (max-width: 800px) {
+  .register-visual {
+    min-height: 280px;
+  }
+
+  .register-form-side {
+    min-height: 750px;
+  }
+}

@@ -1,0 +1,121 @@
+
+.footer {
+  background: #202124;
+  color: white;
+  padding: 75px 5% 25px;
+}
+
+.footer-container {
+  max-width: 1280px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: 45px;
+  padding-bottom: 55px;
+}
+
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.footer-logo span {
+  color: #e63946;
+}
+
+.footer-brand > p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 20px 0;
+  max-width: 270px;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 12px;
+}
+
+.footer-socials a {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #33363a;
+  transition: 0.3s;
+}
+
+.footer-socials a:hover {
+  background: #e63946;
+}
+
+.footer-socials svg {
+  width: 17px;
+}
+
+.footer-links,
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.footer-links h3,
+.footer-contact h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.footer-links a,
+.footer-contact p {
+  color: #aaa;
+  font-size: 13px;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover {
+  color: #e63946;
+}
+
+.footer-contact p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-contact svg {
+  color: #e63946;
+  flex-shrink: 0;
+}
+
+.footer-bottom {
+  max-width: 1280px;
+  margin: auto;
+  padding-top: 25px;
+  border-top: 1px solid #393939;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #888;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+}
