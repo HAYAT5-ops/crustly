@@ -6,7 +6,7 @@
   color: #202124;
 }
 
-.admin-sidebar {
+/*.admin-sidebar {
   width: 250px;
   min-height: 100vh;
   background: #202124;
@@ -16,7 +16,7 @@
   flex-direction: column;
   flex-shrink: 0;
 }
-
+*/
 .admin-brand {
   font-size: 25px;
   font-weight: 800;
@@ -267,10 +267,13 @@
 }
 
 @media (max-width: 750px) {
-  .admin-sidebar {
-    width: 75px;
-    padding: 25px 10px;
-  }
+ .admin-sidebar {
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
+  box-sizing: border-box;
+  padding: 25px 8px;
+}
 
   .admin-brand {
     font-size: 0;

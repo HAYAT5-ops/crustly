@@ -65,8 +65,42 @@
   .admin-sidebar {
     width: 75px;
     min-width: 75px;
-    padding: 25px 10px;
+    max-width: 75px;
+    box-sizing: border-box;
+    padding: 25px 8px;
   }
+
+  .admin-brand {
+    font-size: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  .admin-brand::first-letter {
+    font-size: 25px;
+  }
+
+  .sidebar-label {
+    display: none;
+  }
+
+  .admin-nav-link,
+  .admin-logout {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+
+  .admin-nav-link span,
+  .admin-logout span {
+    display: none;
+  }
+
+  .admin-nav-link svg,
+  .admin-logout svg {
+    width: 20px;
+    height: 20px;
+  }
+
 
   .admin-brand {
     font-size: 0;

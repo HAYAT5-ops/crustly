@@ -72,6 +72,7 @@ function Home() {
          <About />
          <OfferBanner />
       </main>
+        <Footer />
     </>
   );
 }

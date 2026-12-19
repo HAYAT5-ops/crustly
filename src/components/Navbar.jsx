@@ -20,12 +20,26 @@ function Navbar() {
           <NavLink to="/" onClick={() => setMenuOpen(false)}>Home</NavLink>
           <a href="#menu" onClick={() => setMenuOpen(false)}>Our Menu</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>About Us</a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            <a
+  href="#contact"
+  onClick={(e) => {
+    e.preventDefault();
+    setMenuOpen(false);
+
+    document.getElementById("contact")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }}
+>
+  Contact
+</a>
+
         </nav>
 
         <div className="nav-actions">
           <Link to="/login" className="nav-login">Sign In</Link>
-          <Link to="/login" className="nav-order">
+         <Link to="/pizza-builder" className="nav-order">
             <ShoppingBag size={17} />
             Order Now
           </Link>
