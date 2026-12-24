@@ -357,3 +357,156 @@
     font-size: 32px;
   }
 }
+
+/* ==========================================
+   BUILDER HEADER ACTIONS AND CART
+========================================== */
+
+.builder-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.builder-cart-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #252525;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 14px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  transition: 0.2s ease;
+}
+
+.builder-cart-link:hover {
+  color: #e65335;
+  border-color: #e65335;
+}
+
+.builder-cart-count {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e65335;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 50px;
+}
+
+@media (max-width: 600px) {
+  .builder-header-actions {
+    gap: 10px;
+  }
+
+  .builder-cart-link {
+    padding: 9px;
+  }
+
+  .builder-cart-link > span:not(.builder-cart-count) {
+    display: none;
+  }
+
+  .builder-back {
+    font-size: 13px;
+  }
+}
+
+/* =====================================
+   PIZZA BUILDER HEADER CART
+===================================== */
+
+.builder-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 100;
+}
+
+.builder-header-actions {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.builder-cart-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #252525 !important;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 11px 16px;
+  text-decoration: none !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.builder-cart-link:hover {
+  color: #e65335 !important;
+  border-color: #e65335;
+  background: #fff7f4;
+}
+
+.builder-cart-count {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 50px;
+  background: #e65335;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .builder-header {
+    padding: 14px 16px;
+  }
+
+  .builder-header-actions {
+    gap: 8px;
+  }
+
+  .builder-back {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .builder-cart-link {
+    padding: 9px 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .builder-cart-link > span:not(.builder-cart-count) {
+    display: inline !important;
+  }
+}

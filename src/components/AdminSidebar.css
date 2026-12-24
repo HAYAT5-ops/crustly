@@ -3,19 +3,26 @@
   width: 250px;
   min-width: 250px;
   min-height: 100vh;
+  height: 100%;
+  box-sizing: border-box;
   background: #202124;
   color: white;
   padding: 30px 18px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .admin-brand {
+  display: block;
   font-size: 25px;
   font-weight: 800;
   padding: 0 12px;
   margin-bottom: 55px;
+  text-decoration: none;
+  color: white;
+  white-space: nowrap;
 }
 
 .admin-brand span {
@@ -28,17 +35,21 @@
   font-weight: 800;
   letter-spacing: 1.5px;
   padding: 0 12px;
-  margin-bottom: 18px;
+  margin: 0 0 18px;
 }
 
-.admin-sidebar nav {
+.admin-sidebar-nav {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 8px;
+  width: 100%;
 }
 
-.admin-nav-link,
-.admin-logout {
+.admin-nav-link {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -47,7 +58,9 @@
   color: #aaa;
   font-size: 13px;
   font-weight: 600;
-  transition: 0.3s;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .admin-nav-link:hover,
@@ -56,9 +69,31 @@
   color: white;
 }
 
+.admin-nav-link svg {
+  flex-shrink: 0;
+}
+
 .admin-logout {
+  width: 100%;
+  min-height: 44px;
   margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
   color: #ff7777;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.admin-logout:hover {
+  background: rgba(230, 57, 70, 0.12);
 }
 
 @media (max-width: 750px) {
@@ -66,7 +101,6 @@
     width: 75px;
     min-width: 75px;
     max-width: 75px;
-    box-sizing: border-box;
     padding: 25px 8px;
   }
 
@@ -74,6 +108,7 @@
     font-size: 0;
     padding: 0;
     text-align: center;
+    white-space: nowrap;
   }
 
   .admin-brand::first-letter {
@@ -84,36 +119,8 @@
     display: none;
   }
 
-  .admin-nav-link,
-  .admin-logout {
-    justify-content: center;
-    padding: 13px 5px;
-  }
-
-  .admin-nav-link span,
-  .admin-logout span {
-    display: none;
-  }
-
-  .admin-nav-link svg,
-  .admin-logout svg {
-    width: 20px;
-    height: 20px;
-  }
-
-
-  .admin-brand {
-    font-size: 0;
-    padding: 0;
-    text-align: center;
-  }
-
-  .admin-brand::first-letter {
-    font-size: 25px;
-  }
-
-  .sidebar-label {
-    display: none;
+  .admin-sidebar-nav {
+    align-items: stretch;
   }
 
   .admin-nav-link,

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -16,7 +16,9 @@ import {
   EyeOff,
   Save,
   CheckCircle,
+  AlertCircle,
 } from "lucide-react";
+import api from "../services/api";
 import "./Settings.css";
 
 const defaultSettings = {
@@ -27,6 +29,8 @@ const defaultSettings = {
 };
 
 function Settings() {
+  const navigate = useNavigate();
+
   const [preferences, setPreferences] = useState(() => {
     try {
       return {
@@ -46,6 +50,9 @@ function Settings() {
 
   const [showPasswords, setShowPasswords] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   const togglePreference = (name) => {
     setPreferences((previous) => ({
@@ -57,44 +64,104 @@ function Settings() {
   const savePreferences = () => {
     try {
       localStorage.setItem("crustlySettings", JSON.stringify(preferences));
+      setMessageType("success");
       setMessage("Your notification preferences have been saved!");
     } catch {
+      setMessageType("error");
       setMessage("Unable to save your preferences.");
     }
   };
 
   const handlePasswordChange = (e) => {
-    setPasswords({ ...passwords, [e.target.name]: e.target.value });
+    setPasswords((previous) => ({
+      ...previous,
+      [e.target.name]: e.target.value,
+    }));
+
     setMessage("");
   };
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
 
-    if (!passwords.currentPassword || !passwords.newPassword) {
+    if (passwordLoading || passwordChanged) return;
+
+    if (
+      !passwords.currentPassword ||
+      !passwords.newPassword ||
+      !passwords.confirmPassword
+    ) {
+      setMessageType("error");
       setMessage("Please complete all password fields.");
       return;
     }
 
     if (passwords.newPassword.length < 8) {
+      setMessageType("error");
       setMessage("Your new password must contain at least 8 characters.");
       return;
     }
 
     if (passwords.newPassword !== passwords.confirmPassword) {
+      setMessageType("error");
       setMessage("Your new passwords do not match.");
       return;
     }
 
-    setMessage(
-      "Password form validated. Real password changes require backend authentication."
-    );
+    if (passwords.currentPassword === passwords.newPassword) {
+      setMessageType("error");
+      setMessage(
+        "Your new password must be different from your current password."
+      );
+      return;
+    }
 
-    setPasswords({
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    });
+    try {
+      setPasswordLoading(true);
+      setMessage("");
+
+      const response = await api.put("/auth/change-password", {
+        currentPassword: passwords.currentPassword,
+        newPassword: passwords.newPassword,
+        confirmPassword: passwords.confirmPassword,
+      });
+
+      // Password changed successfully.
+      setPasswordChanged(true);
+      setMessageType("success");
+      setMessage(
+        "Password changed successfully! All existing sessions have been invalidated. Redirecting you to login..."
+      );
+
+      setPasswords({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      setShowPasswords(false);
+
+      // Clear customer authentication data.
+      localStorage.removeItem("crustlyCustomerToken");
+      localStorage.removeItem("crustlyCustomerUser");
+      sessionStorage.removeItem("crustlyCustomerToken");
+      sessionStorage.removeItem("crustlyCustomerUser");
+
+      // Allow the success message to be displayed before redirecting.
+      setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 2500);
+
+    } catch (error) {
+      setMessageType("error");
+
+      setMessage(
+        error.response?.data?.message ||
+        "Unable to change your password. Please try again."
+      );
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   const preferencesList = [
@@ -127,32 +194,44 @@ function Settings() {
           Crustly<span>.</span>
         </Link>
 
-        <p className="settings-sidebar-label">CUSTOMER MENU</p>
+        <p className="settings-sidebar-label">MENU</p>
 
         <nav className="settings-nav">
           <Link to="/dashboard">
-            <LayoutDashboard size={19} /> Dashboard
+            <LayoutDashboard size={19} />
+            Overview
           </Link>
+
           <Link to="/pizza-builder">
-            <Pizza size={19} /> Order Pizza
+            <Pizza size={19} />
+            Order Pizza
           </Link>
+
           <Link to="/orders">
-            <ShoppingBag size={19} /> My Orders
+            <ShoppingBag size={19} />
+            My Orders
           </Link>
+
           <Link to="/tracking">
-            <MapPin size={19} /> Track Order
-          </Link>
-          <Link to="/profile">
-            <User size={19} /> My Profile
-          </Link>
-          <Link to="/settings" className="active">
-            <SettingsIcon size={19} /> Settings
+            <MapPin size={19} />
+            Track Order
           </Link>
         </nav>
 
         <div className="settings-sidebar-bottom">
+          <Link to="/profile">
+            <User size={19} />
+            My Profile
+          </Link>
+
+          <Link to="/settings" className="active">
+            <SettingsIcon size={19} />
+            Settings
+          </Link>
+
           <Link to="/login">
-            <LogOut size={19} /> Sign Out
+            <LogOut size={19} />
+            Sign Out
           </Link>
         </div>
       </aside>
@@ -163,19 +242,33 @@ function Settings() {
             <p>ACCOUNT</p>
             <h2>Settings</h2>
           </div>
-          <Link to="/" className="settings-home-link">Back to Home</Link>
+
+          <Link to="/" className="settings-home-link">
+            Back to Home
+          </Link>
         </header>
 
         <div className="settings-content">
           <div className="settings-heading">
             <span>YOUR PREFERENCES</span>
             <h1>Account Settings</h1>
-            <p>Manage your security and how Crustly communicates with you.</p>
+            <p>
+              Manage your security and how Crustly communicates with you.
+            </p>
           </div>
 
           {message && (
-            <div className="settings-message" role="status">
-              <CheckCircle size={18} />
+            <div
+              className={`settings-message ${
+                messageType === "error" ? "settings-message-error" : ""
+              }`}
+              role={messageType === "error" ? "alert" : "status"}
+            >
+              {messageType === "error" ? (
+                <AlertCircle size={18} />
+              ) : (
+                <CheckCircle size={18} />
+              )}
               {message}
             </div>
           )}
@@ -185,6 +278,7 @@ function Settings() {
               <div className="settings-heading-icon">
                 <LockKeyhole size={21} />
               </div>
+
               <div>
                 <h2>Change Password</h2>
                 <p>Keep your account safe with a strong password.</p>
@@ -199,6 +293,7 @@ function Settings() {
               ].map((field) => (
                 <label className="settings-field" key={field.name}>
                   {field.label}
+
                   <div className="settings-input-wrap">
                     <input
                       type={showPasswords ? "text" : "password"}
@@ -206,25 +301,51 @@ function Settings() {
                       value={passwords[field.name]}
                       onChange={handlePasswordChange}
                       placeholder={`Enter ${field.label.toLowerCase()}`}
+                      autoComplete={
+                        field.name === "currentPassword"
+                          ? "current-password"
+                          : "new-password"
+                      }
                       required
+                      disabled={passwordChanged}
                     />
+
                     <button
                       type="button"
                       className="password-toggle"
                       onClick={() => setShowPasswords(!showPasswords)}
-                      aria-label={showPasswords ? "Hide passwords" : "Show passwords"}
+                      aria-label={
+                        showPasswords ? "Hide passwords" : "Show passwords"
+                      }
+                      disabled={passwordChanged}
                     >
-                      {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showPasswords ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
                     </button>
                   </div>
                 </label>
               ))}
 
-              <button type="submit" className="settings-save-btn">
-                <LockKeyhole size={17} /> Update Password
+              <button
+                type="submit"
+                className="settings-save-btn"
+                disabled={passwordLoading || passwordChanged}
+              >
+                <LockKeyhole size={17} />
+                {passwordLoading
+                  ? "Updating Password..."
+                  : passwordChanged
+                    ? "Password Updated"
+                    : "Update Password"}
               </button>
+
               <p className="settings-demo-note">
-                Password changes will be connected to secure backend authentication later.
+                Your current password is verified securely before your new
+                password is saved. Changing your password signs you out of
+                existing sessions.
               </p>
             </form>
           </section>
@@ -234,6 +355,7 @@ function Settings() {
               <div className="settings-heading-icon">
                 <Bell size={21} />
               </div>
+
               <div>
                 <h2>Notification Preferences</h2>
                 <p>Choose which updates you want to receive.</p>
@@ -253,7 +375,9 @@ function Settings() {
                     role="switch"
                     aria-checked={preferences[item.name]}
                     aria-label={item.title}
-                    className={`settings-switch ${preferences[item.name] ? "on" : ""}`}
+                    className={`settings-switch ${
+                      preferences[item.name] ? "on" : ""
+                    }`}
                     onClick={() => togglePreference(item.name)}
                   >
                     <span />
@@ -267,7 +391,8 @@ function Settings() {
               className="settings-save-btn"
               onClick={savePreferences}
             >
-              <Save size={17} /> Save Preferences
+              <Save size={17} />
+              Save Preferences
             </button>
           </section>
 
@@ -276,6 +401,7 @@ function Settings() {
               <div className="settings-heading-icon">
                 <ShieldCheck size={21} />
               </div>
+
               <div>
                 <h2>Privacy & Security</h2>
                 <p>Information about your account protection.</p>
@@ -284,11 +410,12 @@ function Settings() {
 
             <div className="security-info">
               <ShieldCheck size={22} />
+
               <div>
                 <strong>Your account security</strong>
                 <p>
-                  Secure authentication, account verification, and data protection
-                  will be implemented with the backend.
+                  Your passwords are protected using secure password hashing.
+                  Only authenticated account holders can change their passwords.
                 </p>
               </div>
             </div>

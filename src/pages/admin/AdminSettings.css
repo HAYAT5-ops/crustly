@@ -1,75 +1,15 @@
 
-.admin-settings-layout {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  background: #fffaf5;
-  color: #202124;
-}
-
-.admin-settings-sidebar {
-  width: 250px;
-  min-width: 250px;
-  min-height: 100vh;
-  background: #202124;
-  color: white;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.admin-settings-logo {
-  font-size: 25px;
-  font-weight: 800;
-  margin-bottom: 50px;
-}
-
-.admin-settings-logo span {
-  color: #e63946;
-}
-
-.admin-settings-label {
-  color: #929292;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  margin: 0 0 15px 10px;
-}
-
-.admin-settings-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.admin-settings-nav a,
-.admin-settings-logout {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 13px 12px;
-  border-radius: 9px;
-  color: #c5c5c5;
-  font-size: 14px;
-  transition: 0.2s;
-}
-
-.admin-settings-nav a:hover,
-.admin-settings-nav a.active {
-  background: #e63946;
-  color: white;
-}
-
-.admin-settings-logout {
-  margin-top: auto;
-  color: #ff999f;
-}
+/* ==========================================
+   ADMIN SETTINGS PAGE
+========================================== */
 
 .admin-settings-main {
-  flex: 1;
+  width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding: 35px 4%;
+  background: #fffaf5;
+  color: #202124;
 }
 
 .admin-settings-header {
@@ -98,6 +38,7 @@
   background: #ffebec;
   color: #e63946;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .admin-settings-intro {
@@ -126,6 +67,7 @@
 .admin-settings-intro > svg {
   color: #e63946;
   margin-left: 20px;
+  flex-shrink: 0;
 }
 
 .admin-settings-card {
@@ -145,6 +87,7 @@
 
 .admin-settings-card-heading > svg {
   color: #e63946;
+  flex-shrink: 0;
 }
 
 .admin-settings-card-heading h2 {
@@ -178,6 +121,7 @@
 .admin-settings-field input {
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   border: 1px solid #e8e3de;
   border-radius: 8px;
   padding: 12px;
@@ -303,6 +247,7 @@
   font-size: 14px;
   font-weight: 700;
   transition: 0.2s;
+  cursor: pointer;
 }
 
 .admin-settings-save:hover {
@@ -317,42 +262,23 @@
   font-size: 12px;
 }
 
+/* ==========================================
+   RESPONSIVE SETTINGS PAGE
+========================================== */
+
 @media (max-width: 850px) {
-  .admin-settings-sidebar {
-    width: 210px;
-    min-width: 210px;
+  .admin-settings-main {
+    padding: 30px 3%;
   }
 }
 
 @media (max-width: 650px) {
-  .admin-settings-sidebar {
-    width: 70px;
-    min-width: 70px;
-    padding: 25px 8px;
-  }
-
-  .admin-settings-logo {
-    font-size: 0;
-    text-align: center;
-  }
-
-  .admin-settings-logo:first-letter {
-    font-size: 25px;
-  }
-
-  .admin-settings-label {
-    display: none;
-  }
-
-  .admin-settings-nav a,
-  .admin-settings-logout {
-    justify-content: center;
-    padding: 13px 5px;
-    font-size: 0;
-  }
-
   .admin-settings-main {
     padding: 25px 14px;
+  }
+
+  .admin-settings-header h1 {
+    font-size: 25px;
   }
 
   .admin-settings-fields {

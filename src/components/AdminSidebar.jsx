@@ -1,5 +1,6 @@
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -10,20 +11,29 @@ import {
   LogOut,
   Headphones,
 } from "lucide-react";
+
 import "./AdminSidebar.css";
 
 function AdminSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const links = [
     { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/admin/orders", label: "Orders", icon: ShoppingBag },
-    { path: "/admin/inventory", label: "Inventory", icon: Package },
     { path: "/admin/products", label: "Products", icon: Pizza },
+    { path: "/admin/inventory", label: "Inventory", icon: Package },
     { path: "/admin/customers", label: "Customers", icon: Users },
     { path: "/admin/settings", label: "Settings", icon: Settings },
     { path: "/admin/support", label: "Support Messages", icon: Headphones },
   ];
+
+  const handleLogout = () => {
+    localStorage.removeItem("crustlyAdminToken");
+    localStorage.removeItem("crustlyAdminUser");
+
+    navigate("/admin/login", { replace: true });
+  };
 
   return (
     <aside className="admin-sidebar">
@@ -33,7 +43,7 @@ function AdminSidebar() {
 
       <p className="sidebar-label">MAIN MENU</p>
 
-      <nav>
+      <nav className="admin-sidebar-nav">
         {links.map((item) => {
           const Icon = item.icon;
           const active = location.pathname === item.path;
@@ -52,10 +62,14 @@ function AdminSidebar() {
         })}
       </nav>
 
-      <Link to="/admin/login" className="admin-logout">
+      <button
+        type="button"
+        className="admin-logout"
+        onClick={handleLogout}
+      >
         <LogOut size={19} />
         <span>Sign Out</span>
-      </Link>
+      </button>
     </aside>
   );
 }

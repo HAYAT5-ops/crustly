@@ -516,3 +516,382 @@
     padding: 38px 20px;
   }
 }
+
+.checkout-error {
+  background: #fff0f0;
+  color: #c62828;
+  border: 1px solid #f2caca;
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.add-address-btn,
+.save-address-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-address-btn {
+  background: transparent;
+  color: #e63946;
+  padding: 12px 0;
+}
+
+.new-address-form {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 20px;
+  padding: 18px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+}
+
+.new-address-form input,
+.new-address-form select,
+.new-address-form textarea,
+.checkout-input-wrap select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: inherit;
+  background: white;
+  color: #202124;
+}
+
+.save-address-btn {
+  background: #202124;
+  color: white;
+  padding: 13px 18px;
+  border-radius: 7px;
+}
+
+.save-address-btn:disabled,
+.place-order-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Payment options */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.payment-option.selected {
+  border-color: #e63946;
+  background: #fff8f8;
+}
+
+.payment-option input {
+  accent-color: #e63946;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.payment-option > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.payment-option strong {
+  font-size: 15px;
+}
+
+.payment-option span {
+  font-size: 13px;
+  color: #777;
+}
+
+.payment-check {
+  color: #2e9d61;
+}
+
+.payment-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f8f8f8;
+}
+
+.payment-disabled input {
+  cursor: not-allowed;
+}
+
+/* Address form */
+.new-address-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.new-address-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.new-address-form input,
+.new-address-form select,
+.new-address-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.default-address-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+}
+
+.default-address-checkbox input {
+  width: auto;
+}
+
+.address-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.address-form-actions button,
+.add-address-btn {
+  padding: 11px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.add-address-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.checkout-error {
+  color: #b42318;
+  background: #fff0ee;
+  border: 1px solid #f3c2bd;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 15px 0;
+}
+
+.loading-spinner {
+  animation: checkout-spin 1s linear infinite;
+}
+
+@keyframes checkout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================================
+   TELEBIRR MANUAL PAYMENT
+================================== */
+
+.telebirr-payment-panel {
+  width: 100%;
+  margin: 24px 0;
+  padding: 22px;
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.telebirr-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  color: #2455a4;
+}
+
+.telebirr-panel-heading h2 {
+  margin: 0 0 5px;
+  font-size: 20px;
+}
+
+.telebirr-panel-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.telebirr-account-details {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.telebirr-account-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.telebirr-account-details span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.telebirr-account-details strong {
+  color: #172033;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.telebirr-number-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.copy-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #edf3ff;
+  color: #2455a4;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.telebirr-amount {
+  margin-top: 5px;
+  padding-top: 15px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.telebirr-amount strong {
+  color: #218653;
+  font-size: 23px;
+}
+
+.telebirr-steps {
+  margin: 20px 0;
+  padding-left: 23px;
+  color: #475569;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.telebirr-reference-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.telebirr-reference-form h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.telebirr-reference-form label {
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.telebirr-reference-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  outline: none;
+}
+
+.telebirr-reference-form input:focus {
+  border-color: #2455a4;
+  box-shadow: 0 0 0 3px rgba(36, 85, 164, 0.1);
+}
+
+.telebirr-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #936318;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.telebirr-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.payment-submitted-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  background: #fff8e8;
+  border: 1px solid #f2d69b;
+  border-radius: 10px;
+  color: #936318;
+  text-align: left;
+}
+
+.payment-submitted-message svg {
+  flex-shrink: 0;
+}
+
+.payment-submitted-message strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.payment-submitted-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .telebirr-payment-panel {
+    padding: 15px;
+  }
+
+  .telebirr-number-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+

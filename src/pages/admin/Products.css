@@ -1,5 +1,7 @@
 
 .products-main {
+  width: 100%;
+  box-sizing: border-box;
   padding: 35px 40px;
   min-width: 0;
   background: #fffaf5;
@@ -35,6 +37,7 @@
   padding: 13px 20px;
   border-radius: 9px;
   font-weight: 600;
+  cursor: pointer;
   transition: 0.2s;
 }
 
@@ -207,6 +210,7 @@
   border-radius: 7px;
   background: #f7f5f2;
   color: #666;
+  cursor: pointer;
   transition: 0.2s;
 }
 
@@ -276,6 +280,7 @@
   display: grid;
   place-items: center;
   color: #555;
+  cursor: pointer;
 }
 
 .product-modal form {
@@ -294,6 +299,7 @@
 .product-modal form input,
 .product-modal form select,
 .product-modal form textarea {
+  box-sizing: border-box;
   width: 100%;
   padding: 12px;
   border: 1px solid #e8e2dc;
@@ -326,6 +332,7 @@
   border-radius: 8px;
   font-weight: 600;
   border: none;
+  cursor: pointer;
 }
 
 .cancel-product-btn {
@@ -365,29 +372,10 @@
 
   .products-search {
     width: 100%;
+    box-sizing: border-box;
   }
 
-  .products-modal {
+  .product-modal {
     padding: 20px;
   }
-}
-.admin-layout {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  align-items: stretch;
-}
-
-.admin-sidebar {
-  width: 250px;
-  min-width: 250px;
-  min-height: 100vh;
-  flex-shrink: 0;
-}
-
-.admin-main {
-  flex: 1;
-  min-width: 0;
-  min-height: 100vh;
-  margin-left: 0;
 }

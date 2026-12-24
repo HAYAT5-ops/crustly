@@ -1,7 +1,12 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, ArrowLeft, Plus, Minus } from "lucide-react";
+import {
+  ShoppingBag,
+  ArrowLeft,
+  Plus,
+  Minus,
+} from "lucide-react";
 import "./PizzaBuilder.css";
 
 const sizes = [
@@ -44,6 +49,38 @@ function PizzaBuilder() {
   const [cheese, setCheese] = useState("Mozzarella");
   const [selectedToppings, setSelectedToppings] = useState([]);
   const [quantity, setQuantity] = useState(1);
+  const [cartCount, setCartCount] = useState(0);
+
+  const updateCartCount = () => {
+    try {
+      const savedCart = JSON.parse(
+        localStorage.getItem("crustlyCart") || "[]"
+      );
+
+      const count = Array.isArray(savedCart)
+        ? savedCart.reduce(
+            (sum, item) => sum + (Number(item.quantity) || 1),
+            0
+          )
+        : 0;
+
+      setCartCount(count);
+    } catch {
+      setCartCount(0);
+    }
+  };
+
+  useEffect(() => {
+    updateCartCount();
+
+    window.addEventListener("cartUpdated", updateCartCount);
+    window.addEventListener("storage", updateCartCount);
+
+    return () => {
+      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener("storage", updateCartCount);
+    };
+  }, []);
 
   const selectedSize = sizes.find((item) => item.name === size);
   const selectedCrust = crusts.find((item) => item.name === crust);
@@ -52,7 +89,7 @@ function PizzaBuilder() {
 
   const toppingsPrice = toppings
     .filter((item) => selectedToppings.includes(item.name))
-    .reduce((total, item) => total + item.price, 0);
+    .reduce((sum, item) => sum + item.price, 0);
 
   const unitPrice =
     selectedSize.price +
@@ -72,128 +109,130 @@ function PizzaBuilder() {
   };
 
   const handleAddToCart = () => {
-    const pizza = {
-      size,
-      crust,
-      sauce,
-      cheese,
-      toppings: selectedToppings,
-      quantity,
-      unitPrice,
-      totalPrice,
-    };
+    try {
+      const pizza = {
+        id: Date.now(),
+        name: "Custom Pizza",
+        type: "custom",
+        size,
+        crust,
+        sauce,
+        cheese,
+        toppings: [...selectedToppings],
+        quantity,
+        unitPrice,
+        totalPrice,
+      };
 
-    const existingCart = JSON.parse(localStorage.getItem("crustlyCart") || "[]");
-    existingCart.push({ ...pizza, id: Date.now() });
-    localStorage.setItem("crustlyCart", JSON.stringify(existingCart));
+      const existingCart = JSON.parse(
+        localStorage.getItem("crustlyCart") || "[]"
+      );
 
-    alert("Your custom pizza has been added to your cart!");
+      if (!Array.isArray(existingCart)) {
+        throw new Error("Invalid cart data");
+      }
+
+      existingCart.push(pizza);
+
+      localStorage.setItem(
+        "crustlyCart",
+        JSON.stringify(existingCart)
+      );
+
+      updateCartCount();
+      window.dispatchEvent(new Event("cartUpdated"));
+
+      alert("Your custom pizza has been added to your cart!");
+    } catch (error) {
+      console.error("Unable to add pizza to cart:", error);
+      alert("Something went wrong while adding your pizza.");
+    }
   };
 
   return (
     <div className="builder-page">
       <header className="builder-header">
-        <Link to="/" className="builder-logo">🍕 Crustly<span>.</span></Link>
-        <Link to="/dashboard" className="builder-back">
-          <ArrowLeft size={17} /> Dashboard
+        <Link to="/" className="builder-logo">
+          🍕 Crustly<span>.</span>
         </Link>
+
+        <div className="builder-header-actions">
+          <Link to="/dashboard" className="builder-back">
+            <ArrowLeft size={17} />
+            Dashboard
+          </Link>
+
+          <Link to="/cart" className="builder-cart-link">
+            <ShoppingBag size={21} />
+            <span>Cart</span>
+
+            <span className="builder-cart-count">
+              {cartCount > 99 ? "99+" : cartCount}
+            </span>
+          </Link>
+        </div>
       </header>
 
       <main className="builder-container">
         <div className="builder-heading">
           <span>MAKE IT YOURS</span>
-          <h1>Build Your Perfect <span>Pizza.</span></h1>
-          <p>Choose your favorite ingredients and create something delicious.</p>
+          <h1>
+            Build Your Perfect <span>Pizza.</span>
+          </h1>
+          <p>
+            Choose your favorite ingredients and create something delicious.
+          </p>
         </div>
 
         <div className="builder-layout">
           <section className="builder-options">
+            {[
+              { number: "01", title: "Choose Your Size", description: "Select your pizza size.", items: sizes, selected: size, set: setSize },
+              { number: "02", title: "Choose Your Crust", description: "Pick your favorite base.", items: crusts, selected: crust, set: setCrust },
+              { number: "03", title: "Select Your Sauce", description: "Give your pizza its signature flavor.", items: sauces, selected: sauce, set: setSauce },
+              { number: "04", title: "Choose Your Cheese", description: "Make every bite cheesy.", items: cheeses, selected: cheese, set: setCheese },
+            ].map((group) => (
+              <div className="builder-group" key={group.number}>
+                <div className="builder-group-heading">
+                  <span>{group.number}</span>
+                  <div>
+                    <h2>{group.title}</h2>
+                    <p>{group.description}</p>
+                  </div>
+                </div>
 
-            <div className="builder-group">
-              <div className="builder-group-heading">
-                <span>01</span>
-                <div><h2>Choose Your Size</h2><p>Select your pizza size.</p></div>
+                <div className={`builder-choice-grid ${group.number === "01" ? "size-grid" : ""}`}>
+                  {group.items.map((item) => (
+                    <button
+                      type="button"
+                      key={item.name}
+                      className={`builder-choice ${group.selected === item.name ? "selected" : ""}`}
+                      onClick={() => group.set(item.name)}
+                    >
+                      <strong>{item.name}</strong>
+                      {item.description && <span>{item.description}</span>}
+                      <b>
+                        {item.price === 0 ? "Included" : `+${item.price} ETB`}
+                      </b>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="builder-choice-grid size-grid">
-                {sizes.map((item) => (
-                  <button
-                    key={item.name}
-                    className={`builder-choice ${size === item.name ? "selected" : ""}`}
-                    onClick={() => setSize(item.name)}
-                  >
-                    <strong>{item.name}</strong>
-                    <span>{item.description}</span>
-                    <b>{item.price} ETB</b>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="builder-group">
-              <div className="builder-group-heading">
-                <span>02</span>
-                <div><h2>Choose Your Crust</h2><p>Pick your favorite base.</p></div>
-              </div>
-              <div className="builder-choice-grid">
-                {crusts.map((item) => (
-                  <button
-                    key={item.name}
-                    className={`builder-choice ${crust === item.name ? "selected" : ""}`}
-                    onClick={() => setCrust(item.name)}
-                  >
-                    <strong>{item.name}</strong>
-                    <b>{item.price === 0 ? "Included" : `+${item.price} ETB`}</b>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="builder-group">
-              <div className="builder-group-heading">
-                <span>03</span>
-                <div><h2>Select Your Sauce</h2><p>Give your pizza its signature flavor.</p></div>
-              </div>
-              <div className="builder-choice-grid">
-                {sauces.map((item) => (
-                  <button
-                    key={item.name}
-                    className={`builder-choice ${sauce === item.name ? "selected" : ""}`}
-                    onClick={() => setSauce(item.name)}
-                  >
-                    <strong>{item.name}</strong>
-                    <b>{item.price === 0 ? "Included" : `+${item.price} ETB`}</b>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="builder-group">
-              <div className="builder-group-heading">
-                <span>04</span>
-                <div><h2>Choose Your Cheese</h2><p>Make every bite cheesy.</p></div>
-              </div>
-              <div className="builder-choice-grid">
-                {cheeses.map((item) => (
-                  <button
-                    key={item.name}
-                    className={`builder-choice ${cheese === item.name ? "selected" : ""}`}
-                    onClick={() => setCheese(item.name)}
-                  >
-                    <strong>{item.name}</strong>
-                    <b>{item.price === 0 ? "Included" : `+${item.price} ETB`}</b>
-                  </button>
-                ))}
-              </div>
-            </div>
+            ))}
 
             <div className="builder-group">
               <div className="builder-group-heading">
                 <span>05</span>
-                <div><h2>Choose Your Toppings</h2><p>Select as many as you like.</p></div>
+                <div>
+                  <h2>Choose Your Toppings</h2>
+                  <p>Select as many as you like.</p>
+                </div>
               </div>
+
               <div className="builder-toppings-grid">
                 {toppings.map((item) => (
                   <button
+                    type="button"
                     key={item.name}
                     className={`builder-topping ${selectedToppings.includes(item.name) ? "selected" : ""}`}
                     onClick={() => toggleTopping(item.name)}
@@ -212,19 +251,14 @@ function PizzaBuilder() {
             <div className="builder-pizza-preview">🍕</div>
             <span className="summary-label">YOUR CREATION</span>
             <h2>Custom Pizza</h2>
-            <p className="summary-description">
-              {size} · {crust}
-            </p>
+            <p className="summary-description">{size} · {crust}</p>
 
             <div className="summary-details">
               <div><span>Size</span><strong>{size}</strong></div>
               <div><span>Crust</span><strong>{crust}</strong></div>
               <div><span>Sauce</span><strong>{sauce}</strong></div>
               <div><span>Cheese</span><strong>{cheese}</strong></div>
-              <div>
-                <span>Toppings</span>
-                <strong>{selectedToppings.length} selected</strong>
-              </div>
+              <div><span>Toppings</span><strong>{selectedToppings.length} selected</strong></div>
             </div>
 
             {selectedToppings.length > 0 && (
@@ -236,11 +270,11 @@ function PizzaBuilder() {
             <div className="builder-quantity">
               <span>Quantity</span>
               <div>
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))}>
+                <button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))}>
                   <Minus size={15} />
                 </button>
                 <strong>{quantity}</strong>
-                <button onClick={() => setQuantity(quantity + 1)}>
+                <button type="button" onClick={() => setQuantity(quantity + 1)}>
                   <Plus size={15} />
                 </button>
               </div>
@@ -251,11 +285,14 @@ function PizzaBuilder() {
               <strong>{totalPrice.toLocaleString()} ETB</strong>
             </div>
 
-            <button className="builder-add-cart" onClick={handleAddToCart}>
-              <ShoppingBag size={18} /> Add to Cart
+            <button type="button" className="builder-add-cart" onClick={handleAddToCart}>
+              <ShoppingBag size={18} />
+              Add to Cart
             </button>
 
-            <p className="builder-note">Freshly prepared just for you ❤️</p>
+            <p className="builder-note">
+              Freshly prepared just for you ❤️
+            </p>
           </aside>
         </div>
       </main>

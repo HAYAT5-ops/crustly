@@ -1,13 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  LayoutDashboard,
-  ShoppingBag,
-  Package,
-  Pizza,
-  Users,
-  Settings,
-  LogOut,
   Search,
   Plus,
   Pencil,
@@ -15,155 +8,316 @@ import {
   X,
   Eye,
   EyeOff,
+  Pizza,
 } from "lucide-react";
+import api from "../../services/api";
 import "./Products.css";
 
-const initialProducts = [
-  { id: 1, name: "Margherita Pizza", category: "Classic", price: 450, status: "Available", description: "Fresh mozzarella, tomato sauce and basil." },
-  { id: 2, name: "Pepperoni Pizza", category: "Classic", price: 550, status: "Available", description: "Pepperoni, mozzarella and tomato sauce." },
-  { id: 3, name: "BBQ Chicken Pizza", category: "Specialty", price: 650, status: "Available", description: "Grilled chicken, BBQ sauce and cheese." },
-  { id: 4, name: "Veggie Supreme", category: "Vegetarian", price: 500, status: "Unavailable", description: "Fresh vegetables and mozzarella." },
-  { id: 5, name: "Four Cheese Pizza", category: "Specialty", price: 700, status: "Available", description: "A delicious blend of four cheeses." },
-];
-
 function Products() {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
+
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
-  const [form, setForm] = useState({
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const initialForm = {
     name: "",
-    category: "Classic",
+    categoryId: "",
     price: "",
     description: "",
     status: "Available",
-  });
+  };
 
+  const [form, setForm] = useState(initialForm);
+
+  // LOAD PRODUCTS AND CATEGORIES FROM DATABASE
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [productsResponse, categoriesResponse] = await Promise.all([
+        api.get("/admin/products"),
+        api.get("/categories"),
+      ]);
+
+      setProducts(productsResponse.data.products || []);
+      setCategories(categoriesResponse.data.categories || []);
+    } catch (err) {
+      console.error("Load products error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to load products. Please check your connection."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // SEARCH AND CATEGORY FILTER
   const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = categoryFilter === "All" || product.category === categoryFilter;
+    const productName = (product.name || "").toLowerCase();
+
+    const matchesSearch = productName.includes(search.toLowerCase());
+
+    const matchesCategory =
+      categoryFilter === "All" ||
+      String(product.category_id) === categoryFilter;
+
     return matchesSearch && matchesCategory;
   });
 
+  // OPEN ADD PRODUCT MODAL
   const openAddModal = () => {
     setEditingProduct(null);
+
     setForm({
-      name: "",
-      category: "Classic",
-      price: "",
-      description: "",
-      status: "Available",
+      ...initialForm,
+      categoryId: categories.length > 0 ? String(categories[0].id) : "",
     });
+
+    setError("");
+    setSuccess("");
     setShowModal(true);
   };
 
+  // OPEN EDIT PRODUCT MODAL
   const openEditModal = (product) => {
     setEditingProduct(product);
+
     setForm({
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      description: product.description,
-      status: product.status,
+      name: product.name || "",
+      categoryId: String(product.category_id || ""),
+      price: product.price || "",
+      description: product.description || "",
+      status: product.is_available ? "Available" : "Unavailable",
     });
+
+    setError("");
+    setSuccess("");
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  // ADD OR UPDATE PRODUCT
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const productData = {
-      ...form,
-      price: Number(form.price),
-    };
-
-    if (editingProduct) {
-      setProducts(products.map((product) =>
-        product.id === editingProduct.id
-          ? { ...product, ...productData }
-          : product
-      ));
-    } else {
-      setProducts([
-        ...products,
-        { id: Date.now(), ...productData },
-      ]);
+    if (!form.categoryId) {
+      setError("Please select a product category.");
+      return;
     }
 
-    setShowModal(false);
-  };
+    if (!form.name.trim()) {
+      setError("Product name is required.");
+      return;
+    }
 
-  const deleteProduct = (id) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter((product) => product.id !== id));
+    if (!form.price || Number(form.price) <= 0) {
+      setError("Please enter a valid product price.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      const productData = {
+        name: form.name.trim(),
+        description: form.description.trim(),
+        price: Number(form.price),
+        category_id: Number(form.categoryId),
+        is_available: form.status === "Available",
+        is_featured: editingProduct
+          ? Boolean(editingProduct.is_featured)
+          : false,
+        image_url: editingProduct?.image_url || null,
+      };
+
+      if (editingProduct) {
+        await api.put(
+          `/admin/products/${editingProduct.id}`,
+          productData
+        );
+
+        setSuccess("Product updated successfully!");
+      } else {
+        await api.post("/admin/products", productData);
+
+        setSuccess("Product added successfully!");
+      }
+
+      setShowModal(false);
+      setEditingProduct(null);
+      setForm(initialForm);
+
+      await loadData();
+
+      setSuccess(
+        editingProduct
+          ? "Product updated successfully!"
+          : "Product added successfully!"
+      );
+    } catch (err) {
+      console.error("Save product error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to save product. Please try again."
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
-  const toggleAvailability = (id) => {
-    setProducts(products.map((product) =>
-      product.id === id
-        ? {
-            ...product,
-            status: product.status === "Available" ? "Unavailable" : "Available",
-          }
-        : product
-    ));
+  // REMOVE PRODUCT FROM CUSTOMER MENU
+  const deleteProduct = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this product from the customer menu?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setError("");
+      setSuccess("");
+
+      await api.delete(`/admin/products/${id}`);
+
+      await loadData();
+
+      setSuccess("Product removed from the customer menu successfully!");
+    } catch (err) {
+      console.error("Delete product error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to remove product. Please try again."
+      );
+    }
   };
+
+  // TOGGLE PRODUCT AVAILABILITY
+  const toggleAvailability = async (product) => {
+    try {
+      setError("");
+      setSuccess("");
+
+      await api.put(`/admin/products/${product.id}`, {
+        is_available: !product.is_available,
+      });
+
+      await loadData();
+
+      setSuccess(
+        product.is_available
+          ? "Product marked as unavailable."
+          : "Product is now available."
+      );
+    } catch (err) {
+      console.error("Update availability error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to update product availability."
+      );
+    }
+  };
+
+  const availableCount = products.filter(
+    (product) => product.is_available
+  ).length;
+
+  const unavailableCount = products.length - availableCount;
 
   return (
-    <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <div className="admin-brand">
-          <Pizza size={27} />
-          <span>Crustly Admin</span>
-        </div>
-
-        <p className="sidebar-label">MAIN MENU</p>
-
-        <nav className="admin-nav">
-          <a href="/admin/dashboard" className="admin-nav-link"><LayoutDashboard size={19} /> Dashboard</a>
-          <a href="/admin/orders" className="admin-nav-link"><ShoppingBag size={19} /> Orders</a>
-          <a href="/admin/products" className="admin-nav-link active"><Pizza size={19} /> Products</a>
-          <a href="/admin/inventory" className="admin-nav-link"><Package size={19} /> Inventory</a>
-          <a href="/admin/customers" className="admin-nav-link"><Users size={19} /> Customers</a>
-          <a href="#" className="admin-nav-link"><Settings size={19} /> Settings</a>
-        </nav>
-
-        <a href="/admin/login" className="admin-logout"><LogOut size={19} /> Sign Out</a>
-      </aside>
-
-      <main className="admin-main products-main">
+    <>
+      <div className="admin-main products-main">
         <header className="products-header">
           <div>
             <h1>Products Management</h1>
             <p>Manage your pizza menu and product availability.</p>
           </div>
-          <button className="add-product-btn" onClick={openAddModal}>
-            <Plus size={19} /> Add Product
+
+          <button
+            type="button"
+            className="add-product-btn"
+            onClick={openAddModal}
+            disabled={loading || categories.length === 0}
+          >
+            <Plus size={19} />
+            Add Product
           </button>
         </header>
 
+        {/* FEEDBACK MESSAGES */}
+        {error && (
+          <div
+            role="alert"
+            style={{
+              padding: "12px 16px",
+              marginBottom: "18px",
+              background: "#fee2e2",
+              color: "#b91c1c",
+              borderRadius: "8px",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div
+            role="status"
+            style={{
+              padding: "12px 16px",
+              marginBottom: "18px",
+              background: "#dcfce7",
+              color: "#166534",
+              borderRadius: "8px",
+            }}
+          >
+            {success}
+          </div>
+        )}
+
+        {/* PRODUCT STATISTICS */}
         <section className="products-stats">
           <div className="product-stat-card">
             <span>Total Products</span>
             <h2>{products.length}</h2>
           </div>
+
           <div className="product-stat-card">
             <span>Available</span>
-            <h2>{products.filter((p) => p.status === "Available").length}</h2>
+            <h2>{availableCount}</h2>
           </div>
+
           <div className="product-stat-card">
             <span>Unavailable</span>
-            <h2>{products.filter((p) => p.status === "Unavailable").length}</h2>
+            <h2>{unavailableCount}</h2>
           </div>
         </section>
 
+        {/* PRODUCTS TABLE */}
         <section className="products-panel">
           <div className="products-toolbar">
             <div className="products-search">
               <Search size={19} />
+
               <input
                 type="text"
                 placeholder="Search products..."
@@ -177,11 +331,12 @@ function Products() {
               onChange={(e) => setCategoryFilter(e.target.value)}
             >
               <option value="All">All Categories</option>
-              <option value="Classic">Classic</option>
-              <option value="Specialty">Specialty</option>
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Sides">Sides</option>
-              <option value="Drinks">Drinks</option>
+
+              {categories.map((category) => (
+                <option key={category.id} value={String(category.id)}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -196,39 +351,82 @@ function Products() {
                   <th>ACTIONS</th>
                 </tr>
               </thead>
+
               <tbody>
-                {filteredProducts.length > 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="no-products">
+                      Loading products...
+                    </td>
+                  </tr>
+                ) : filteredProducts.length > 0 ? (
                   filteredProducts.map((product) => (
                     <tr key={product.id}>
                       <td>
                         <div className="product-name-cell">
-                          <div className="product-icon"><Pizza size={21} /></div>
+                          <div className="product-icon">
+                            <Pizza size={21} />
+                          </div>
+
                           <div>
                             <strong>{product.name}</strong>
-                            <small>{product.description}</small>
+                            <small>
+                              {product.description || "No description"}
+                            </small>
                           </div>
                         </div>
                       </td>
-                      <td>{product.category}</td>
-                      <td className="product-price">{product.price.toLocaleString()} ETB</td>
+
+                      <td>{product.category_name || "Uncategorized"}</td>
+
+                      <td className="product-price">
+                        {Number(product.price).toLocaleString()} ETB
+                      </td>
+
                       <td>
-                        <span className={`product-status ${product.status === "Available" ? "available" : "unavailable"}`}>
-                          {product.status}
+                        <span
+                          className={`product-status ${
+                            product.is_available
+                              ? "available"
+                              : "unavailable"
+                          }`}
+                        >
+                          {product.is_available
+                            ? "Available"
+                            : "Unavailable"}
                         </span>
                       </td>
+
                       <td>
                         <div className="product-actions">
                           <button
+                            type="button"
                             className="availability-btn"
                             title="Toggle availability"
-                            onClick={() => toggleAvailability(product.id)}
+                            onClick={() => toggleAvailability(product)}
                           >
-                            {product.status === "Available" ? <EyeOff size={17} /> : <Eye size={17} />}
+                            {product.is_available ? (
+                              <EyeOff size={17} />
+                            ) : (
+                              <Eye size={17} />
+                            )}
                           </button>
-                          <button className="edit-product-btn" title="Edit" onClick={() => openEditModal(product)}>
+
+                          <button
+                            type="button"
+                            className="edit-product-btn"
+                            title="Edit"
+                            onClick={() => openEditModal(product)}
+                          >
                             <Pencil size={17} />
                           </button>
-                          <button className="delete-product-btn" title="Delete" onClick={() => deleteProduct(product.id)}>
+
+                          <button
+                            type="button"
+                            className="delete-product-btn"
+                            title="Remove from menu"
+                            onClick={() => deleteProduct(product.id)}
+                          >
                             <Trash2 size={17} />
                           </button>
                         </div>
@@ -237,24 +435,37 @@ function Products() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="no-products">No products found.</td>
+                    <td colSpan="5" className="no-products">
+                      No products found.
+                    </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
         </section>
-      </main>
+      </div>
 
+      {/* ADD / EDIT PRODUCT MODAL */}
       {showModal && (
         <div className="product-modal-overlay">
           <div className="product-modal">
             <div className="product-modal-header">
               <div>
-                <h2>{editingProduct ? "Edit Product" : "Add New Product"}</h2>
+                <h2>
+                  {editingProduct ? "Edit Product" : "Add New Product"}
+                </h2>
                 <p>Enter the product information below.</p>
               </div>
-              <button className="close-product-modal" onClick={() => setShowModal(false)}>
+
+              <button
+                type="button"
+                className="close-product-modal"
+                onClick={() => {
+                  setShowModal(false);
+                  setError("");
+                }}
+              >
                 <X size={21} />
               </button>
             </div>
@@ -264,20 +475,27 @@ function Products() {
               <input
                 required
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
                 placeholder="e.g. Hawaiian Pizza"
               />
 
               <label>Category</label>
               <select
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                required
+                value={form.categoryId}
+                onChange={(e) =>
+                  setForm({ ...form, categoryId: e.target.value })
+                }
               >
-                <option>Classic</option>
-                <option>Specialty</option>
-                <option>Vegetarian</option>
-                <option>Sides</option>
-                <option>Drinks</option>
+                <option value="">Select Category</option>
+
+                {categories.map((category) => (
+                  <option key={category.id} value={String(category.id)}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
 
               <label>Price (ETB)</label>
@@ -285,8 +503,11 @@ function Products() {
                 required
                 type="number"
                 min="1"
+                step="0.01"
                 value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, price: e.target.value })
+                }
                 placeholder="Enter price"
               />
 
@@ -294,7 +515,9 @@ function Products() {
               <textarea
                 required
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
                 placeholder="Describe the product..."
                 rows="3"
               />
@@ -302,23 +525,57 @@ function Products() {
               <label>Availability</label>
               <select
                 value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, status: e.target.value })
+                }
               >
-                <option>Available</option>
-                <option>Unavailable</option>
+                <option value="Available">Available</option>
+                <option value="Unavailable">Unavailable</option>
               </select>
 
+              {error && (
+                <p
+                  role="alert"
+                  style={{
+                    color: "#dc2626",
+                    fontSize: "13px",
+                    marginTop: "10px",
+                  }}
+                >
+                  {error}
+                </p>
+              )}
+
               <div className="product-modal-actions">
-                <button type="button" className="cancel-product-btn" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="save-product-btn">
-                  {editingProduct ? "Save Changes" : "Add Product"}
+                <button
+                  type="button"
+                  className="cancel-product-btn"
+                  onClick={() => {
+                    setShowModal(false);
+                    setError("");
+                  }}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="save-product-btn"
+                  disabled={saving || categories.length === 0}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingProduct
+                      ? "Save Changes"
+                      : "Add Product"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

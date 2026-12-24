@@ -9,7 +9,6 @@ import {
   User,
   Settings,
   LogOut,
-  Camera,
   Mail,
   Phone,
   Save,
@@ -79,36 +78,41 @@ function Profile() {
           Crustly<span>.</span>
         </Link>
 
-        <p className="profile-sidebar-label">CUSTOMER MENU</p>
+        <p className="profile-sidebar-label">MENU</p>
 
         <nav className="profile-nav">
           <Link to="/dashboard">
             <LayoutDashboard size={19} />
-            Dashboard
+            Overview
           </Link>
+
           <Link to="/pizza-builder">
             <Pizza size={19} />
             Order Pizza
           </Link>
+
           <Link to="/orders">
             <ShoppingBag size={19} />
             My Orders
           </Link>
+
           <Link to="/tracking">
             <MapPin size={19} />
             Track Order
           </Link>
+        </nav>
+
+        <div className="profile-sidebar-bottom">
           <Link to="/profile" className="active">
             <User size={19} />
             My Profile
           </Link>
-        </nav>
 
-        <div className="profile-sidebar-bottom">
-          <Link to="/profile">
+          <Link to="/settings">
             <Settings size={19} />
             Settings
           </Link>
+
           <Link to="/login">
             <LogOut size={19} />
             Sign Out
@@ -122,6 +126,7 @@ function Profile() {
             <p>ACCOUNT</p>
             <h2>My Profile</h2>
           </div>
+
           <Link to="/" className="profile-home-link">
             Back to Home
           </Link>
@@ -132,11 +137,14 @@ function Profile() {
             <div>
               <span>YOUR ACCOUNT</span>
               <h1>Personal Information</h1>
-              <p>Manage your personal details and delivery information.</p>
+              <p>
+                Manage your personal details and delivery information.
+              </p>
             </div>
 
             {!editing && (
               <button
+                type="button"
                 className="profile-edit-btn"
                 onClick={() => {
                   setForm(profile);
@@ -166,10 +174,13 @@ function Profile() {
               <div className="profile-avatar">
                 {initials || <User size={35} />}
               </div>
+
               <div>
                 <h3>{profile.fullName}</h3>
                 <p>{profile.email || "Add your email address"}</p>
-                <span className="profile-member-tag">Crustly Customer</span>
+                <span className="profile-member-tag">
+                  Crustly Customer
+                </span>
               </div>
             </div>
           </section>
@@ -181,14 +192,17 @@ function Profile() {
                   <h2>Personal Details</h2>
                   <p>Your basic contact information.</p>
                 </div>
+
                 <User size={21} />
               </div>
 
               <div className="profile-fields">
                 <label>
                   Full Name
+
                   <div className="profile-input-wrap">
                     <User size={18} />
+
                     <input
                       name="fullName"
                       value={form.fullName}
@@ -202,8 +216,10 @@ function Profile() {
 
                 <label>
                   Email Address
+
                   <div className="profile-input-wrap">
                     <Mail size={18} />
+
                     <input
                       type="email"
                       name="email"
@@ -217,8 +233,10 @@ function Profile() {
 
                 <label>
                   Phone Number
+
                   <div className="profile-input-wrap">
                     <Phone size={18} />
+
                     <input
                       type="tel"
                       name="phone"
@@ -238,14 +256,17 @@ function Profile() {
                   <h2>Delivery Address</h2>
                   <p>Where should we deliver your orders?</p>
                 </div>
+
                 <MapPin size={21} />
               </div>
 
               <div className="profile-fields">
                 <label className="profile-full-field">
                   Street Address / Landmark
+
                   <div className="profile-input-wrap">
                     <MapPin size={18} />
+
                     <input
                       name="address"
                       value={form.address}
@@ -258,8 +279,10 @@ function Profile() {
 
                 <label>
                   City
+
                   <div className="profile-input-wrap">
                     <MapPin size={18} />
+
                     <input
                       name="city"
                       value={form.city}
@@ -281,6 +304,7 @@ function Profile() {
                 >
                   Cancel
                 </button>
+
                 <button type="submit" className="profile-save-btn">
                   <Save size={17} />
                   Save Changes

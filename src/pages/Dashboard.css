@@ -429,3 +429,242 @@
     display: none;
   }
 }
+
+.dashboard-logout {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  background: #fff0ef;
+  color: #c62828;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.dashboard-error button {
+  border: none;
+  background: #e63946;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dashboard-empty {
+  text-align: center;
+  padding: 35px 15px !important;
+  color: #888;
+  white-space: normal;
+}
+
+.dashboard-empty span,
+.dashboard-empty strong,
+.dashboard-empty p {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.dashboard-empty span {
+  font-size: 32px;
+}
+
+.dashboard-empty strong {
+  color: #333;
+  font-size: 14px;
+}
+
+.dashboard-empty p {
+  font-size: 12px;
+}
+
+.dashboard-empty a {
+  display: inline-block;
+  color: #e63946;
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.order-status.pending {
+  color: #a66b00;
+  background: #fff4d8;
+}
+
+.order-status.confirmed,
+.order-status.ready {
+  color: #2468a0;
+  background: #e5f2ff;
+}
+
+.order-status.preparing {
+  color: #b77a12;
+  background: #fff5df;
+}
+
+.order-status.delivered {
+  color: #24864b;
+  background: #e8f7ed;
+}
+
+.order-status.cancelled {
+  color: #c62828;
+  background: #ffebeb;
+}
+
+/* ACCOUNT COLLAPSIBLE MENU */
+
+.dashboard-account-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #777;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.dashboard-account-toggle:hover,
+.dashboard-account-toggle.active {
+  color: #e63946;
+  background: #fff0ef;
+}
+
+.account-chevron {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.account-chevron.open {
+  transform: rotate(180deg);
+}
+
+.dashboard-account-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 12px;
+  margin-top: 4px;
+  border-left: 2px solid #ffe0dc;
+  margin-left: 18px;
+}
+
+.dashboard-account-submenu .dashboard-nav-link {
+  padding: 11px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-account-toggle {
+    justify-content: center;
+    padding: 14px 4px;
+    font-size: 0;
+  }
+
+  .dashboard-account-toggle > span:first-child::first-letter {
+    font-size: 19px;
+  }
+
+  .account-chevron {
+    display: none;
+  }
+
+  .dashboard-account-submenu {
+    padding-left: 0;
+    margin-left: 0;
+    border-left: none;
+  }
+
+  .dashboard-account-submenu .dashboard-nav-link {
+    font-size: 0;
+    text-align: center;
+    padding: 12px 4px;
+  }
+
+  .dashboard-account-submenu .dashboard-nav-link::first-letter {
+    font-size: 17px;
+  }
+}
+
+/* CUSTOMER SIDEBAR - CONSISTENT DARK DESIGN */
+
+.dashboard-sidebar {
+  background: #202124;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dashboard-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 12px;
+  border-radius: 8px;
+  color: #c6c6c6;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dashboard-nav-link:hover {
+  background: #303236;
+  color: #ffffff;
+}
+
+.dashboard-nav-link.active {
+  background: #e63946;
+  color: #ffffff;
+}
+
+/* PROFILE AND SETTINGS AT THE BOTTOM */
+
+.dashboard-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #3b3b3b;
+}
+
+.dashboard-sidebar-bottom .dashboard-nav-link {
+  color: #c6c6c6;
+}
+
+.dashboard-sidebar-bottom .dashboard-nav-link:hover {
+  background: #303236;
+  color: #ffffff;
+}
+
+.dashboard-logout {
+  margin-top: 8px;
+  color: #e63946;
+}
+
+.dashboard-logout:hover {
+  background: #303236;
+  color: #ff6670;
+}
